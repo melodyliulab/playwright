@@ -1,4 +1,5 @@
 from playwright.sync_api import sync_playwright, expect
+import time
 
 p = sync_playwright().start()
 browser = p.chromium.launch(headless=False)
@@ -70,14 +71,16 @@ def test_submit_button():
     submit_button = page.get_by_role("button", name="提交")
     suggestion_text.fill("Hello, World!")
     
-    # Verify the alert before accepting it.
-    def handle_dialog(dialog):
+    def handle_alert(dialog):
+        assert dialog.type == "alert"
         assert dialog.message == "感谢您的支持"
-        dialog.accept()
+        time.sleep(5)
+        dialog.accept()  # Accepts the alert, equivalent to clicking OK.
 
-    page.once("dialog", handle_dialog)
+    # 注册一次监听器, 此时不会打开弹窗
+    page.once("dialog", handle_alert)
+    # 点击按钮并触发弹窗
     submit_button.click()
-    # 弹出的窗口有问题, 明天找时间再看
 
 
 
