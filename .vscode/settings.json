@@ -1,0 +1,20 @@
+{
+    // Python 解释器路径 - 指向项目虚拟环境
+    "python.defaultInterpreterPath": "C:\\Users\\87578\\Documents\\code\\playwright\\.venv\\Scripts\\python.exe",
+
+    // Pylance 类型检查模式: off / basic / standard / strict
+    // standard 模式下能获得完整的自动补全和类型推断
+    "python.analysis.typeCheckingMode": "standard",
+
+    // 自动导入补全
+    "python.analysis.autoImportCompletions": true,
+
+    // 自动搜索额外的类型存根包
+    "python.analysis.autoSearchPaths": true,
+
+    // 诊断严重性（可根据需要调整）
+    "python.analysis.diagnosticSeverityOverrides": {
+        "reportMissingImports": "warning",
+        "reportMissingTypeStubs": "none"
+    }
+}

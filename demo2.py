@@ -1,35 +1,28 @@
-from playwright.sync_api import sync_playwright, expect
 import time
+# 为了使用pytest.fixture
+import pytest
+from playwright.sync_api import Browser, Page, expect, sync_playwright
 
-p = sync_playwright().start()
-browser = p.chromium.launch(headless=False)
-page = browser.new_page()
-page.goto("https://www.byhy.net/cdn2/files/selenium/stock1.html")
-
-# input('1....')
-suggestion_text = page.locator("#suggestion").fill("this is a test")
-# input('2....')
-submit_button = page.locator("#submit-suggestion")
-# input('3....')
-submit_button.click()
-# input('4....')
-
-# try to get this element by class
-stock_item_1 = page.locator(".search-header strong").inner_text()
-print(stock_item_1)
-
-# 尝试查找一个多层嵌套的元素 - 包商股份
-item_2 = page.locator(".search-result .result-item:first-child p.name").inner_text()
-print(item_2)
+# 将page()声明为fixture, 用于装饰page()函数
+@pytest.fixture
+def page() -> Page:
+    with sync_playwright() as playwright:
+        browser: Browser = playwright.chromium.launch(headless=False)
+        page: Page = browser.new_page()
+        page.goto("https://www.byhy.net/cdn2/files/selenium/stock1.html")
+        # yield前准备资源
+        yield page
+        # yield后清理资源
+        browser.close()
 
 # 尝试写第一个case
 # 验证navigation中的文本是否为所期望的文本 - 白月黑羽 股票查询
-def test_navigation_title():
+def test_navigation_title(page: Page):
     nav = page.get_by_role("navigation")
     expect(nav).to_have_text("白月黑羽 股票查询")
 
 # 尝试写第二个case, 测试nav下方的搜索框部分
-def test_search_box():
+def test_search_box(page: Page):
     search_box_text = page.locator(".search-header strong")
     expect(search_box_text).to_have_text("请输入")
     
@@ -52,7 +45,7 @@ def test_search_box():
     expect(search_button_suggestion).to_be_visible()
 
 # 尝试写第三个case, 测试搜索结果部分
-def test_search_result():
+def test_search_result(page: Page):
     # 验证搜索部分， 输入关键字后可以搜索到对应的结果
     search_box = page.locator("#kw")
     search_box.fill("包钢股份")
@@ -65,8 +58,17 @@ def test_search_result():
     # 上面一行代码运行有误, 请注意中英文半角冒号以及空格, 代码中不易发现,请使用工具check
     expect(result_name.locator("p").nth(1)).to_have_text("代码：600010")
 
+# 测试搜索无匹配结果时显示的提示
+def test_search_no_results(page: Page):
+    search_box = page.locator("#kw")
+    search_box.fill("不存在的股票XYZ")
+    page.get_by_role("button", name="查询").click()
+
+    expect(page.locator(".search-result")).to_have_text("找不到对应的股票信息")
+    expect(page.locator(".search-result .result-item")).to_have_count(0)
+
 # 尝试写第四个case, 测试提交建议按钮
-def test_submit_button():
+def test_submit_button(page: Page):
     suggestion_text = page.locator("#suggestion")
     submit_button = page.get_by_role("button", name="提交")
     suggestion_text.fill("Hello, World!")
@@ -81,6 +83,17 @@ def test_submit_button():
     page.once("dialog", handle_alert)
     # 点击按钮并触发弹窗
     submit_button.click()
+
+# 尝试写第五个测试, 搜索不到结果的查询
+def test_search_no_result(page: Page):
+    search_box = page.locator("#kw")
+    search_box.fill("输入不存在的股票名称")
+    search_button = page.get_by_role("button", name="查询")
+    search_button.click()
+    # 明天继续
+    
+
+    
 
 
 
