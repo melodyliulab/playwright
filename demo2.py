@@ -100,6 +100,27 @@ def test_search_existing_stock(page: Page):
         "保利地产",
         "代码：600048",
     ])
+
+# 尝试写第七个case, 空输入查询
+def test_blank_input_search(page: Page):
+    search_box = page.locator("#kw")
+    search_box.fill("")
+    submit_button = page.get_by_role("button", name="查询")
+    expect(submit_button).to_be_enabled()
+    # 搜索之前的元素个数
+    before_search_items = page.locator(".search-result .result-item")
+    before_search_items_count = before_search_items.count()
+    before_search_items_context = before_search_items.all_text_contents()
+
+
+    print("=========================")
+    print(before_search_items_count)
+    print(before_search_items_context)
+    print(submit_button.is_disabled())
+    # submit_button.click()
+    # 解析before_search_items_context的数据结构, investigate 怎样验证search之前和search之后页面保持不变
+    # 明天继续
+
     
 
 
