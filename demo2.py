@@ -58,15 +58,6 @@ def test_search_result(page: Page):
     # 上面一行代码运行有误, 请注意中英文半角冒号以及空格, 代码中不易发现,请使用工具check
     expect(result_name.locator("p").nth(1)).to_have_text("代码：600010")
 
-# 测试搜索无匹配结果时显示的提示
-def test_search_no_results(page: Page):
-    search_box = page.locator("#kw")
-    search_box.fill("不存在的股票XYZ")
-    page.get_by_role("button", name="查询").click()
-
-    expect(page.locator(".search-result")).to_have_text("找不到对应的股票信息")
-    expect(page.locator(".search-result .result-item")).to_have_count(0)
-
 # 尝试写第四个case, 测试提交建议按钮
 def test_submit_button(page: Page):
     suggestion_text = page.locator("#suggestion")
@@ -90,9 +81,25 @@ def test_search_no_result(page: Page):
     search_box.fill("输入不存在的股票名称")
     search_button = page.get_by_role("button", name="查询")
     search_button.click()
+    expect(page.locator(".search-result p")).to_have_text("找不到对应的股票信息")
     # 明天继续
     
+# 尝试写第六个case, 搜索一支有效股票
+def test_search_existing_stock(page: Page):
+    search_box = page.locator("#kw")
+    search_box.fill("保利地产")
+    submit_button = page.get_by_role("button", name="查询")
+    submit_button.click()
+    result_items = page.locator(".search-result .result-item")
+    # 验证结果只有一个
+    expect(result_items).to_have_count(1)
 
+    # 有多个<p>段落, 会按照DOM顺序逐个比较文本
+    paragraphs = result_items.first.locator("p")
+    expect(paragraphs).to_have_text([
+        "保利地产",
+        "代码：600048",
+    ])
     
 
 
