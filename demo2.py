@@ -15,6 +15,11 @@ def page() -> Page:
         # yield后清理资源
         browser.close()
 
+# helper辅助函数， 供其他case调用
+def search_stock(page: Page, name: str):
+    page.locator("#kw").fill(name)
+    page.get_by_role("button", name="查询").click()
+
 # 尝试写第一个case
 # 验证navigation中的文本是否为所期望的文本 - 白月黑羽 股票查询
 def test_navigation_title(page: Page):
@@ -47,10 +52,7 @@ def test_search_box(page: Page):
 # 尝试写第三个case, 测试搜索结果部分
 def test_search_result(page: Page):
     # 验证搜索部分， 输入关键字后可以搜索到对应的结果
-    search_box = page.locator("#kw")
-    search_box.fill("包钢股份")
-    search_button = page.get_by_role("button", name="查询")
-    search_button.click()
+    search_stock(page, "包钢股份")
     result_name = page.locator(".search-result .result-item").first
     expect(result_name.locator("p.name")).to_have_text("包钢股份")
     # expect(result_name.locator("p").nth(1)).to_have_text("代码: 600010")
@@ -77,19 +79,13 @@ def test_submit_button(page: Page):
 
 # 尝试写第五个测试, 搜索不到结果的查询
 def test_search_no_result(page: Page):
-    search_box = page.locator("#kw")
-    search_box.fill("输入不存在的股票名称")
-    search_button = page.get_by_role("button", name="查询")
-    search_button.click()
+    search_stock(page, "输入不存在的股票名称")
     expect(page.locator(".search-result p")).to_have_text("找不到对应的股票信息")
     # 明天继续
     
 # 尝试写第六个case, 搜索一支有效股票
 def test_search_existing_stock(page: Page):
-    search_box = page.locator("#kw")
-    search_box.fill("保利地产")
-    submit_button = page.get_by_role("button", name="查询")
-    submit_button.click()
+    search_stock(page, "保利地产")
     result_items = page.locator(".search-result .result-item")
     # 验证结果只有一个
     expect(result_items).to_have_count(1)
@@ -119,6 +115,30 @@ def test_blank_input_search(page: Page):
     # 搜索之后的元素个数和页面信息
     expect(result_items).to_have_count(before_count)
     expect(result_items).to_have_text(before_texts)
+
+# 第八个case, 输入内容前后带空格
+def test_search_with_space(page: Page):
+    search_stock(page, "  包钢股份  ")
+    result_items = page.locator(".search-result .result-item")
+    # 验证结果只有一个
+    expect(result_items).to_have_count(1)
+
+    # 有多个<p>段落, 会按照DOM顺序逐个比较文本
+    paragraphs = result_items.first.locator("p")
+    expect(paragraphs).to_have_text([
+        "包钢股份",
+        "代码：600010",
+    ])
+
+# 第九个case, 连续搜索
+def test_continous_search(page: Page):
+    # 搜索一支存在的股票
+    search_stock(page, "包钢股份")
+    # 连续搜索时旧结果会被更新
+    # 明天继续
+
+
+
 
     
 
