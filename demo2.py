@@ -69,7 +69,6 @@ def test_submit_button(page: Page):
     def handle_alert(dialog):
         assert dialog.type == "alert"
         assert dialog.message == "感谢您的支持"
-        time.sleep(5)
         dialog.accept()  # Accepts the alert, equivalent to clicking OK.
 
     # 注册一次监听器, 此时不会打开弹窗
@@ -131,15 +130,54 @@ def test_search_with_space(page: Page):
     ])
 
 # 第九个case, 连续搜索
-def test_continous_search(page: Page):
+def test_continuous_search(page: Page):
     # 搜索一支存在的股票
     search_stock(page, "包钢股份")
-    # 连续搜索时旧结果会被更新
-    # 明天继续
+    result_items = page.locator(".search-result .result-item")
+    
+    # 有多个<p>段落, 会按照DOM顺序逐个比较文本
+    expect(result_items).to_have_count(1)
+    expect(result_items.locator("p")).to_have_text([
+        "包钢股份",
+        "代码：600010",
+    ])
+    
+    search_stock(page, "保利地产")
+    expect(result_items).to_have_count(1)
+    expect(result_items.locator("p")).to_have_text([
+        "保利地产",
+        "代码：600048",
+    ])
 
+    # 补充按Enter搜索场景
+    search_box = page.locator("#kw")
+    search_box.fill("凤凰光学")
+    search_box.press("Enter")
+    expect(result_items).to_have_count(1)
+    expect(result_items.locator("p")).to_have_text([
+        "凤凰光学",
+        "代码：600071",
+    ])
 
+# fuzzy search模糊搜索
+def test_fuzzy_search(page: Page):
+    search_stock(page, "股份")
+    result_items = page.locator(".search-result .result-item")
+    expect(result_items).to_have_count(198)
+    expect(result_items.first.locator("p")).to_have_text([
+        "包钢股份",
+        "代码：600010",
+    ])
 
+    expect(result_items.nth(99).locator("p")).to_have_text([
+            "航民股份",
+            "代码：600987",
+        ])
 
+    expect(result_items.last.locator("p")).to_have_text([
+            "恩捷股份",
+            "代码：002812",
+        ])
     
 
 
