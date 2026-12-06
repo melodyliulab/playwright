@@ -23,17 +23,23 @@ For Command Prompt, activate the environment with:
 .venv\Scripts\activate.bat
 ```
 
-Upgrade `pip` and install Playwright:
+Install the test dependencies:
 
 ```powershell
 python -m pip install --upgrade pip
-python -m pip install playwright
+python -m pip install -r requirements-dev.txt
 ```
 
-Install Playwright's supported browsers:
+Install the Chromium browser used by the tests:
 
 ```powershell
-playwright install
+python -m playwright install chromium
 ```
 
-This downloads the browser builds managed by Playwright, helping ensure that browser behavior and dependencies are consistent across environments.
+Run the tests:
+
+```powershell
+python -m pytest demo2.py
+```
+
+GitHub Actions runs the same test suite on pushes and pull requests.

@@ -1,4 +1,5 @@
-import time
+from pathlib import Path
+
 # 为了使用pytest.fixture
 import pytest
 from playwright.sync_api import Browser, Page, expect, sync_playwright
@@ -7,9 +8,9 @@ from playwright.sync_api import Browser, Page, expect, sync_playwright
 @pytest.fixture
 def page() -> Page:
     with sync_playwright() as playwright:
-        browser: Browser = playwright.chromium.launch(headless=False)
+        browser: Browser = playwright.chromium.launch(headless=True)
         page: Page = browser.new_page()
-        page.goto("https://www.byhy.net/cdn2/files/selenium/stock1.html")
+        page.goto(Path(__file__).with_name("stock1.html").as_uri())
         # yield前准备资源
         yield page
         # yield后清理资源
@@ -65,16 +66,16 @@ def test_submit_button(page: Page):
     suggestion_text = page.locator("#suggestion")
     submit_button = page.get_by_role("button", name="提交")
     suggestion_text.fill("Hello, World!")
-    
-    def handle_alert(dialog):
-        assert dialog.type == "alert"
-        assert dialog.message == "感谢您的支持"
-        dialog.accept()  # Accepts the alert, equivalent to clicking OK.
 
-    # 注册一次监听器, 此时不会打开弹窗
-    page.once("dialog", handle_alert)
-    # 点击按钮并触发弹窗
+    dialog_details = []
+
+    def handle_dialog(dialog):
+        dialog_details.append((dialog.type, dialog.message))
+        dialog.accept()
+
+    page.once("dialog", handle_dialog)
     submit_button.click()
+    assert dialog_details == [("alert", "感谢您的支持")]
 
 # 尝试写第五个测试, 搜索不到结果的查询
 def test_search_no_result(page: Page):
