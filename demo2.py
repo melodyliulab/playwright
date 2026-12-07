@@ -99,22 +99,20 @@ def test_search_existing_stock(page: Page):
 
 # 尝试写第七个case, 空输入查询
 def test_blank_input_search(page: Page):
-    search_box = page.locator("#kw")
-    expect(search_box).to_be_visible()
-    # search_box.fill("") 输入为空， 此处可省略
-    submit_button = page.get_by_role("button", name="查询")
-    expect(submit_button).to_be_enabled()
-
-    # 搜索之前的元素个数
+    search_stock(page, "包钢股份")
     result_items = page.locator(".search-result .result-item")
-    before_count = result_items.count()
-    before_texts = result_items.all_text_contents()
+    expect(result_items).to_have_count(1)
+    expect(result_items.first.locator("p")).to_have_text([
+        "包钢股份",
+        "代码：600010",
+    ])
+    before_texts = result_items.locator("p").all_text_contents()
 
-    submit_button.click()
+    page.locator("#kw").fill("")
+    page.get_by_role("button", name="查询").click()
 
-    # 搜索之后的元素个数和页面信息
-    expect(result_items).to_have_count(before_count)
-    expect(result_items).to_have_text(before_texts)
+    expect(result_items).to_have_count(1)
+    expect(result_items.locator("p")).to_have_text(before_texts)
 
 # 第八个case, 输入内容前后带空格
 def test_search_with_space(page: Page):
