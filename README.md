@@ -42,4 +42,7 @@ Run the tests:
 python -m pytest demo2.py
 ```
 
+Screenshots and Playwright traces for failed tests are saved in `test-results/`.
+Open a trace with `python -m playwright show-trace test-results/<test-name>.zip`.
+
 GitHub Actions runs the same test suite on pushes and pull requests.
