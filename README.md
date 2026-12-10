@@ -39,7 +39,7 @@ python -m playwright install chromium
 Run the tests:
 
 ```powershell
-python -m pytest demo2.py
+python -m pytest tests
 ```
 
 Screenshots and Playwright traces for failed tests are saved in `test-results/`.

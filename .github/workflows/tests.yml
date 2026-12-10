@@ -22,4 +22,4 @@ jobs:
       - name: Install Playwright browser
         run: python -m playwright install --with-deps chromium
       - name: Run tests
-        run: python -m pytest -q demo2.py
+        run: python -m pytest -q tests
