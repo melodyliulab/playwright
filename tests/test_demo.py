@@ -49,8 +49,8 @@ def test_search_box(page: Page):
 @pytest.mark.skip(reason="暂时跳过, 需要修复代码中中文半角冒号问题")
 def test_search_result(page: Page):
     # 验证搜索部分， 输入关键字后可以搜索到对应的结果
-    _search_stock(page, "包钢股份")
-    _expect_search_result(page, "包钢股份", "600010")
+    _search_stock(page, "东方航空")
+    _expect_search_result(page, "东方航空", "600115")
 
 # 尝试写第四个case, 测试提交建议按钮
 def test_submit_button(page: Page):
