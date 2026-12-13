@@ -2,9 +2,17 @@ import pytest
 from playwright.sync_api import Page, expect
 
 # helper辅助函数， 供其他case调用
-def search_stock(page: Page, name: str):
+def _search_stock(page: Page, name: str):
     page.locator("#kw").fill(name)
     page.get_by_role("button", name="查询").click()
+
+def _expect_search_result(page: Page, name: str, code: str):
+    result_items = page.locator(".search-result .result-item")
+    expect(result_items).to_have_count(1)
+    expect(result_items.first.locator("p")).to_have_text([
+        name,
+        f"代码：{code}",
+    ])
 
 # 尝试写第一个case
 # 验证navigation中的文本是否为所期望的文本 - 白月黑羽 股票查询
@@ -41,13 +49,8 @@ def test_search_box(page: Page):
 @pytest.mark.skip(reason="暂时跳过, 需要修复代码中中文半角冒号问题")
 def test_search_result(page: Page):
     # 验证搜索部分， 输入关键字后可以搜索到对应的结果
-    search_stock(page, "包钢股份")
-    result_name = page.locator(".search-result .result-item").first
-    expect(result_name.locator("p.name")).to_have_text("包钢股份")
-    # expect(result_name.locator("p").nth(1)).to_have_text("代码: 600010")
-    
-    # 上面一行代码运行有误, 请注意中英文半角冒号以及空格, 代码中不易发现,请使用工具check
-    expect(result_name.locator("p").nth(1)).to_have_text("代码：600010")
+    _search_stock(page, "包钢股份")
+    _expect_search_result(page, "包钢股份", "600010")
 
 # 尝试写第四个case, 测试提交建议按钮
 def test_submit_button(page: Page):
@@ -67,33 +70,25 @@ def test_submit_button(page: Page):
 
 # 尝试写第五个测试, 搜索不到结果的查询
 def test_search_no_result(page: Page):
-    search_stock(page, "输入不存在的股票名称")
+    _search_stock(page, "输入不存在的股票名称")
     expect(page.locator(".search-result p")).to_have_text("找不到对应的股票信息")
     # 明天继续
     
 # 尝试写第六个case, 搜索一支有效股票
 def test_search_existing_stock(page: Page):
-    search_stock(page, "保利地产")
-    result_items = page.locator(".search-result .result-item")
-    # 验证结果只有一个
-    expect(result_items).to_have_count(1)
+    _search_stock(page, "包钢股份")
+    _expect_search_result(page, "包钢股份", "600010")
+ 
+# 第七个case, 输入内容前后带空格
+def test_search_with_space(page: Page):
+    _search_stock(page, "  包钢股份  ")
+    _expect_search_result(page, "包钢股份", "600010")
 
-    # 有多个<p>段落, 会按照DOM顺序逐个比较文本
-    paragraphs = result_items.first.locator("p")
-    expect(paragraphs).to_have_text([
-        "保利地产",
-        "代码：600048",
-    ])
-
-# 尝试写第七个case, 空输入查询
+# 尝试写第八个case, 空输入查询
 def test_blank_input_search(page: Page):
-    search_stock(page, "包钢股份")
+    _search_stock(page, "包钢股份")
+    _expect_search_result(page, "包钢股份", "600010")
     result_items = page.locator(".search-result .result-item")
-    expect(result_items).to_have_count(1)
-    expect(result_items.first.locator("p")).to_have_text([
-        "包钢股份",
-        "代码：600010",
-    ])
     before_texts = result_items.locator("p").all_text_contents()
 
     page.locator("#kw").fill("")
@@ -102,53 +97,24 @@ def test_blank_input_search(page: Page):
     expect(result_items).to_have_count(1)
     expect(result_items.locator("p")).to_have_text(before_texts)
 
-# 第八个case, 输入内容前后带空格
-def test_search_with_space(page: Page):
-    search_stock(page, "  包钢股份  ")
-    result_items = page.locator(".search-result .result-item")
-    # 验证结果只有一个
-    expect(result_items).to_have_count(1)
-
-    # 有多个<p>段落, 会按照DOM顺序逐个比较文本
-    paragraphs = result_items.first.locator("p")
-    expect(paragraphs).to_have_text([
-        "包钢股份",
-        "代码：600010",
-    ])
-
 # 第九个case, 连续搜索
 def test_continuous_search(page: Page):
     # 搜索一支存在的股票
-    search_stock(page, "包钢股份")
-    result_items = page.locator(".search-result .result-item")
+    _search_stock(page, "包钢股份")
+    _expect_search_result(page, "包钢股份", "600010")
     
-    # 有多个<p>段落, 会按照DOM顺序逐个比较文本
-    expect(result_items).to_have_count(1)
-    expect(result_items.locator("p")).to_have_text([
-        "包钢股份",
-        "代码：600010",
-    ])
-    
-    search_stock(page, "保利地产")
-    expect(result_items).to_have_count(1)
-    expect(result_items.locator("p")).to_have_text([
-        "保利地产",
-        "代码：600048",
-    ])
+    _search_stock(page, "保利地产")
+    _expect_search_result(page, "保利地产", "600048")
 
     # 补充按Enter搜索场景
     search_box = page.locator("#kw")
     search_box.fill("凤凰光学")
     search_box.press("Enter")
-    expect(result_items).to_have_count(1)
-    expect(result_items.locator("p")).to_have_text([
-        "凤凰光学",
-        "代码：600071",
-    ])
+    _expect_search_result(page, "凤凰光学", "600071")
 
 # fuzzy search模糊搜索
 def test_fuzzy_search(page: Page):
-    search_stock(page, "股份")
+    _search_stock(page, "股份")
     result_items = page.locator(".search-result .result-item")
     expect(result_items).to_have_count(198)
     expect(result_items.first.locator("p")).to_have_text([
