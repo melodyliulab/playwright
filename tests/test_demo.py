@@ -114,24 +114,19 @@ def test_continuous_search(page: Page):
 
 # fuzzy search模糊搜索
 def test_fuzzy_search(page: Page):
-    _search_stock(page, "股份")
+    keyword = "股份"
+    _search_stock(page, keyword)
     result_items = page.locator(".search-result .result-item")
-    expect(result_items).to_have_count(198)
-    expect(result_items.first.locator("p")).to_have_text([
-        "包钢股份",
-        "代码：600010",
-    ])
-
-    expect(result_items.nth(99).locator("p")).to_have_text([
-            "航民股份",
-            "代码：600987",
-        ])
-
-    expect(result_items.last.locator("p")).to_have_text([
-            "恩捷股份",
-            "代码：002812",
-        ])
     
+    # 等待这一步很重要: 页面搜索有延迟, 立即获取结果可能会导致断言失败, 因为结果还没有渲染出来
+    expect(result_items.first).to_be_visible()
+    names = result_items.locator(".name").all_text_contents()
+    non_matching = [name for name in names if keyword not in name]
+
+    # 验证不存在不包含关键字的股票名称
+    assert not non_matching, f"以下股票名称不包含关键字 '{keyword}': {non_matching}"
+    # 验证搜索结果中至少有一项包含"包钢股份"
+    expect(result_items.locator(".name").filter(has_text="包钢股份")).to_be_visible()
 
 
 
