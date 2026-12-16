@@ -13,6 +13,8 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Page, expect
 
+from conftest import page
+
 LAB_URL = Path(__file__).with_name("locator_lab.html").as_uri()
 
 
@@ -22,19 +24,28 @@ def open_lab(page: Page):
 
 def test_01_nav_link(page: Page):
     """点击主导航里的"订单"链接, 页面 hash 变成 #orders。"""
-    page.get_by_role("link", name="订单").click()
+    page.get_by_role("navigation", name="主导航").get_by_role("link", name="订单").click()
     expect(page).to_have_url(re.compile(r"#orders$"))
 
 def test_02_icon_button(page: Page):
     """点击只有 emoji 的"切换主题"按钮。"""
-    theme_button = page.get_by_role("button", name="切换主题")
-    theme_button.click()
-    expect(page.locator("body")).to_have_class(re.compile(r"dark"))
-    expect(theme_button).to_have_attribute("aria-pressed", "true")
+    btn = page.get_by_role("button", name="切换主题")
+    # 断言初始状态: aria-pressed=false
+    expect(btn).to_have_attribute("aria-pressed", "false")
+    btn.click()
+    expect(page.locator("body")).to_have_class("dark")
+    # 断言点击后状态: aria-pressed=true
+    expect(btn).to_have_attribute("aria-pressed", "true")
 
 def test_03_label_input(page: Page):
     """用三种不同的 label 写法, 分别填用户名和密码。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    test_usr = "myuser"
+    test_pwd = "mypassword"
+    page.get_by_label("用户名", exact=True).fill(test_usr)
+    page.get_by_label("密码", exact=True).fill(test_pwd)
+    page.get_by_role("checkbox", name="记住我").check()
+    page.get_by_role("button", name="登录").click()
+    expect(page.get_by_role("alert")).to_have_text(f"欢迎，{test_usr}")
 
 def test_04_placeholder_duplicate(page: Page):
     """"请输入用户名"这个 placeholder 有两个 input, 只填可见的那个。"""
