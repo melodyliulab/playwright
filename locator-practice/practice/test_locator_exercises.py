@@ -1,0 +1,97 @@
+"""定位练习 - 题目 (先做这个, 再对照 practice/solutions/ 里的答案)
+
+做法: 把每个 test 里的 pytest.fail(...) 删掉, 写出定位器和断言。
+运行单题:  python -m pytest practice/test_locator_exercises.py -k test_06 -v
+看页面:    python -m playwright codegen practice/locator_lab.html
+卡住时:    在代码里加 page.pause() 打开 Inspector, 或 print(page.aria_snapshot())
+
+注意: 这个文件在 practice/ 下, 不在 pytest.ini 的 testpaths 里, 所以不会影响 CI。
+"""
+import re
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import Page, expect
+
+LAB_URL = Path(__file__).with_name("locator_lab.html").as_uri()
+
+
+@pytest.fixture(autouse=True)
+def open_lab(page: Page):
+    page.goto(LAB_URL)
+
+def test_01_nav_link(page: Page):
+    """点击主导航里的"订单"链接, 页面 hash 变成 #orders。"""
+    page.get_by_role("link", name="订单").click()
+    expect(page).to_have_url(re.compile(r"#orders$"))
+
+def test_02_icon_button(page: Page):
+    """点击只有 emoji 的"切换主题"按钮。"""
+    theme_button = page.get_by_role("button", name="切换主题")
+    theme_button.click()
+    expect(page.locator("body")).to_have_class(re.compile(r"dark"))
+    expect(theme_button).to_have_attribute("aria-pressed", "true")
+
+def test_03_label_input(page: Page):
+    """用三种不同的 label 写法, 分别填用户名和密码。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_04_placeholder_duplicate(page: Page):
+    """"请输入用户名"这个 placeholder 有两个 input, 只填可见的那个。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_05_exact_vs_fuzzy_text(page: Page):
+    """get_by_text 默认是"包含 + 忽略大小写"。分别找出: 包含"加入购物车"的元素数量, 和文字完全等于"登录"的按钮。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_06_row_scope(page: Page):
+    """只点击"耳机"这一行里的"加入购物车", 角标变成 1。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_07_card_scope_same_name(page: Page):
+    """"机械键盘"同时出现在表格和卡片里。只点击"卡片"里的那个加入购物车。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_08_disabled_button(page: Page):
+    """断言"无线鼠标"那一行的按钮是 disabled。再断言: 所有可用的"加入购物车"按钮数量是 6 个 (表格 3 + 卡片 3)。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_09_has_not(page: Page):
+    """找出没有"缺货"标签的卡片, 应该有 2 张。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_10_checkbox_in_row(page: Page):
+    """勾选"显示器"那一行的复选框。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_11_select_radio_checkbox(page: Page):
+    """选分类"数码", 选"价格降序", 勾选"仅看有货"后, 表格里"无线鼠标"不再可见。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_12_tabs(page: Page):
+    """切到"评价"标签, 对应的面板可见; "介绍"面板变成不可见。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_13_review_list_item(page: Page):
+    """在"评价"里给"小李"那一条点"有用", 文字从 (1) 变成 (2)。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_14_auto_wait(page: Page):
+    """点"加载推荐"后 1 秒才出内容。不允许用 time.sleep / wait_for_timeout。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_15_dialog(page: Page):
+    """加两件商品, 点"结算", 对话框里显示"共 2 件商品", 点"确认", 页面出现"下单成功，共 2 件"。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_16_iframe(page: Page):
+    """在支付 iframe 里填卡号并点"支付", 出现"支付成功"。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_17_shadow_dom(page: Page):
+    """给 4 星并提交, 页面显示"已评 4 星"。"""
+    pytest.fail("TODO: 写出你的定位器和断言")
+
+def test_18_strict_mode_demo(page: Page):
+    """故意演示 strict mode: 多个元素匹配时, 对单个元素的操作会报错, 而不是随便挑一个。"""
+    pytest.fail("TODO: 写出你的定位器和断言")

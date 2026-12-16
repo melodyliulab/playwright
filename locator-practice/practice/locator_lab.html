@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>定位练习场 - Locator Lab</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; color: #222; }
+    header, section { padding: 12px 24px; border-bottom: 1px solid #ddd; }
+    nav a { margin-right: 16px; }
+    table { border-collapse: collapse; }
+    td, th { border: 1px solid #ccc; padding: 6px 12px; }
+    .cards { display: flex; gap: 12px; }
+    .card { border: 1px solid #aaa; padding: 8px 12px; width: 160px; }
+    .hidden { display: none; }
+    .tab[aria-selected="true"] { font-weight: bold; text-decoration: underline; }
+    dialog { border: 2px solid #444; }
+    .cart-badge { background: #e33; color: #fff; border-radius: 10px; padding: 0 8px; }
+    .icon-btn { font-size: 18px; }
+    body.dark { background: #222; color: #eee; }
+    body.dark header, body.dark section { border-color: #555; }
+  </style>
+</head>
+<body>
+
+<!-- ============ 1. 页头: 导航 / 图标按钮 / 购物车角标 ============ -->
+<header>
+  <h1>迷你商城</h1>
+  <nav aria-label="主导航">
+    <a href="#home">首页</a>
+    <a href="#products">商品</a>
+    <a href="#orders">订单</a>
+    <a href="#help">帮助</a>
+  </nav>
+  <nav aria-label="页脚导航" class="hidden">
+    <a href="#about">关于我们</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="切换主题" aria-pressed="false">🌙</button>
+  购物车 <span class="cart-badge" data-testid="cart-count">0</span>
+</header>
+
+<!-- ============ 2. 登录表单: label / placeholder / checkbox ============ -->
+<section id="login">
+  <h2>登录</h2>
+  <form id="login-form">
+    <p><label for="username">用户名</label>
+       <input id="username" name="u" placeholder="请输入用户名"></p>
+    <p><label>密码 <input type="password" name="p" placeholder="请输入密码"></label></p>
+    <p><label><input type="checkbox" name="remember"> 记住我</label></p>
+    <input type="text" name="honeypot" class="hidden" aria-hidden="true" placeholder="请输入用户名">
+    <button type="submit">登录</button>
+    <button type="reset">重置</button>
+  </form>
+  <div id="login-msg" role="alert"></div>
+</section>
+
+<!-- ============ 3. 商品表格: 重复行 / disabled / 行内操作 ============ -->
+<section id="products">
+  <h2>商品列表</h2>
+  <p>
+    <label>分类
+      <select id="category">
+        <option value="all">全部</option>
+        <option value="digital">数码</option>
+        <option value="office">办公</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="only-stock"> 仅看有货</label>
+    排序：
+    <label><input type="radio" name="sort" value="asc" checked> 价格升序</label>
+    <label><input type="radio" name="sort" value="desc"> 价格降序</label>
+  </p>
+  <table id="product-table">
+    <thead><tr><th>选择</th><th>名称</th><th>价格</th><th>库存</th><th>操作</th></tr></thead>
+    <tbody>
+      <tr data-sku="kb-01">
+        <td><input type="checkbox" aria-label="选择 机械键盘"></td>
+        <td>机械键盘</td><td>¥299</td><td>12</td>
+        <td><button class="add">加入购物车</button> <a href="#kb-01">详情</a></td>
+      </tr>
+      <tr data-sku="ms-02">
+        <td><input type="checkbox" aria-label="选择 无线鼠标"></td>
+        <td>无线鼠标</td><td>¥129</td><td>0</td>
+        <td><button class="add" disabled>加入购物车</button> <a href="#ms-02">详情</a></td>
+      </tr>
+      <tr data-sku="mn-03">
+        <td><input type="checkbox" aria-label="选择 显示器"></td>
+        <td>显示器</td><td>¥1299</td><td>5</td>
+        <td><button class="add">加入购物车</button> <a href="#mn-03">详情</a></td>
+      </tr>
+      <tr data-sku="hp-04">
+        <td><input type="checkbox" aria-label="选择 耳机"></td>
+        <td>耳机</td><td>¥199</td><td>30</td>
+        <td><button class="add">加入购物车</button> <a href="#hp-04">详情</a></td>
+      </tr>
+    </tbody>
+  </table>
+  <div id="toast" role="status"></div>
+</section>
+
+<!-- ============ 4. 卡片: 相同文字的按钮出现在多个容器里 ============ -->
+<section id="hot">
+  <h2>热销推荐</h2>
+  <div class="cards">
+    <article class="card">
+      <h3>机械键盘</h3><p class="price">¥299</p>
+      <button class="add">加入购物车</button>
+    </article>
+    <article class="card">
+      <h3>降噪耳机</h3><p class="price">¥899</p>
+      <button class="add">加入购物车</button>
+    </article>
+    <article class="card">
+      <h3>移动硬盘</h3><p class="price">¥459</p>
+      <button class="add">加入购物车</button>
+      <span class="tag">缺货</span>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 5. Tabs + 评价列表 ============ -->
+<section id="detail">
+  <h2>商品详情</h2>
+  <div role="tablist" aria-label="详情标签">
+    <button role="tab" class="tab" id="tab-info" aria-selected="true" aria-controls="panel-info">介绍</button>
+    <button role="tab" class="tab" id="tab-review" aria-selected="false" aria-controls="panel-review">评价</button>
+    <button role="tab" class="tab" id="tab-spec" aria-selected="false" aria-controls="panel-spec">规格</button>
+  </div>
+  <div role="tabpanel" id="panel-info" aria-labelledby="tab-info"><p>青轴，104 键，支持热插拔。</p></div>
+  <div role="tabpanel" id="panel-review" aria-labelledby="tab-review" class="hidden">
+    <ul id="reviews">
+      <li><strong>小王</strong> ★★★★★ 手感很好 <button>有用 (3)</button></li>
+      <li><strong>小李</strong> ★★☆☆☆ 声音太吵 <button>有用 (1)</button></li>
+      <li><strong>小张</strong> ★★★★☆ 性价比高 <button>有用 (0)</button></li>
+    </ul>
+  </div>
+  <div role="tabpanel" id="panel-spec" aria-labelledby="tab-spec" class="hidden"><p>重量 850g，USB-C 接口。</p></div>
+</section>
+
+<!-- ============ 6. 动态内容: 延迟出现 ============ -->
+<section id="dynamic">
+  <h2>猜你喜欢</h2>
+  <button id="load-more">加载推荐</button>
+  <ul id="recommend"></ul>
+</section>
+
+<!-- ============ 7. 结算对话框 ============ -->
+<section id="checkout">
+  <button id="open-checkout">结算</button>
+  <dialog id="checkout-dialog" aria-labelledby="dlg-title">
+    <h2 id="dlg-title">确认订单</h2>
+    <p>共 <span id="dlg-count">0</span> 件商品</p>
+    <button id="dlg-cancel">取消</button>
+    <button id="dlg-ok">确认</button>
+  </dialog>
+  <div id="order-msg"></div>
+</section>
+
+<!-- ============ 8. iframe: 支付 ============ -->
+<section id="pay">
+  <h2>支付</h2>
+  <iframe title="支付表单" width="420" height="120" srcdoc="
+    <label>卡号 <input name='card' placeholder='16 位卡号'></label>
+    <button onclick=&quot;document.getElementById('r').textContent='支付成功'&quot;>支付</button>
+    <p id='r'></p>"></iframe>
+</section>
+
+<!-- ============ 9. Shadow DOM: 评分组件 ============ -->
+<section id="rating-section">
+  <h2>给我们评分</h2>
+  <rating-widget></rating-widget>
+  <div id="rating-msg"></div>
+</section>
+
+<script>
+  // ---- 购物车 ----
+  let cart = 0;
+  const badge = document.querySelector('[data-testid="cart-count"]');
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button.add');
+    if (!b || b.disabled) return;
+    cart++;
+    badge.textContent = cart;
+    const name = (b.closest('tr')?.children[1].textContent) || b.closest('.card').querySelector('h3').textContent;
+    document.getElementById('toast').textContent = '已加入：' + name;
+  });
+
+  // ---- 主题切换: 深色模式 ----
+  const themeBtn = document.getElementById('theme-btn');
+  themeBtn.addEventListener('click', () => {
+    const dark = document.body.classList.toggle('dark');
+    themeBtn.setAttribute('aria-pressed', dark);
+    themeBtn.textContent = dark ? '☀️' : '🌙';
+  });
+
+  // ---- 登录 ----
+  document.getElementById('login-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const u = document.getElementById('username').value.trim();
+    document.getElementById('login-msg').textContent = u ? ('欢迎，' + u) : '用户名不能为空';
+  });
+
+  // ---- 筛选 ----
+  document.getElementById('only-stock').addEventListener('change', e => {
+    document.querySelectorAll('#product-table tbody tr').forEach(tr => {
+      const stock = Number(tr.children[3].textContent);
+      tr.classList.toggle('hidden', e.target.checked && stock === 0);
+    });
+  });
+
+  // ---- Tabs ----
+  document.querySelectorAll('[role=tab]').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', x === t));
+    document.querySelectorAll('[role=tabpanel]').forEach(p => p.classList.toggle('hidden', p.id !== t.getAttribute('aria-controls')));
+  }));
+
+  // ---- 评价: 有用 ----
+  document.getElementById('reviews').addEventListener('click', e => {
+    if (e.target.tagName !== 'BUTTON') return;
+    e.target.textContent = e.target.textContent.replace(/\((\d+)\)/, (_, n) => '(' + (Number(n) + 1) + ')');
+  });
+
+  // ---- 动态加载(延迟 1 秒) ----
+  document.getElementById('load-more').addEventListener('click', () => {
+    setTimeout(() => {
+      document.getElementById('recommend').innerHTML =
+        '<li>机械键盘 · 相似推荐</li><li>手腕托 · 配件</li><li>键帽套装 · 配件</li>';
+    }, 1000);
+  });
+
+  // ---- 对话框 ----
+  const dlg = document.getElementById('checkout-dialog');
+  document.getElementById('open-checkout').addEventListener('click', () => {
+    document.getElementById('dlg-count').textContent = cart;
+    dlg.showModal();
+  });
+  document.getElementById('dlg-cancel').addEventListener('click', () => dlg.close());
+  document.getElementById('dlg-ok').addEventListener('click', () => {
+    dlg.close();
+    document.getElementById('order-msg').textContent = '下单成功，共 ' + cart + ' 件';
+  });
+
+  // ---- Shadow DOM 评分组件 ----
+  customElements.define('rating-widget', class extends HTMLElement {
+    connectedCallback() {
+      const root = this.attachShadow({ mode: 'open' });
+      root.innerHTML = `
+        <div class="stars">
+          <button data-v="1" aria-label="1 星">★</button>
+          <button data-v="2" aria-label="2 星">★</button>
+          <button data-v="3" aria-label="3 星">★</button>
+          <button data-v="4" aria-label="4 星">★</button>
+          <button data-v="5" aria-label="5 星">★</button>
+        </div>
+        <button class="submit">提交评分</button>`;
+      let v = 0;
+      root.querySelector('.stars').addEventListener('click', e => { if (e.target.dataset.v) v = e.target.dataset.v; });
+      root.querySelector('.submit').addEventListener('click', () => {
+        document.getElementById('rating-msg').textContent = v ? ('已评 ' + v + ' 星') : '请先选择星级';
+      });
+    }
+  });
+</script>
+</body>
+</html>
