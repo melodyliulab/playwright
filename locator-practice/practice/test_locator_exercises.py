@@ -49,11 +49,17 @@ def test_03_label_input(page: Page):
 
 def test_04_placeholder_duplicate(page: Page):
     """"请输入用户名"这个 placeholder 有两个 input, 只填可见的那个。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    # 有两个 placeholder 都是 "请输入用户名", 使用 filter(visible=True) 过滤出可见的那个
+    usr_text =page.get_by_placeholder("请输入用户名").filter(visible=True)
+    usr_text.fill("abc")
+    expect(page.get_by_label("用户名")).to_have_value("abc")
 
 def test_05_exact_vs_fuzzy_text(page: Page):
     """get_by_text 默认是"包含 + 忽略大小写"。分别找出: 包含"加入购物车"的元素数量, 和文字完全等于"登录"的按钮。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    cart_buttons = page.get_by_text("加入购物车")
+    expect(cart_buttons).to_have_count(7)
+    expect(page.get_by_text("登录", exact=True)).to_have_count(2)
+    # 一个是叫"登录"的head, 一个是叫"登录"的按钮, 用get_by_text会定位到多个text一致的元素
 
 def test_06_row_scope(page: Page):
     """只点击"耳机"这一行里的"加入购物车", 角标变成 1。"""
