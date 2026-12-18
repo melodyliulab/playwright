@@ -63,11 +63,20 @@ def test_05_exact_vs_fuzzy_text(page: Page):
 
 def test_06_row_scope(page: Page):
     """只点击"耳机"这一行里的"加入购物车", 角标变成 1。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
-
+    # 表格中的某一行
+    air_pod_row = page.get_by_role("row").filter(has_text="耳机")
+    air_pod_row.get_by_role("button", name="加入购物车").click()
+    # 有标识为data-testid的元素, 可以用get_by_test_id定位
+    expect(page.get_by_role("status")).to_have_text("已加入：耳机")
+    expect(page.get_by_test_id("cart-count")).to_have_text("1")
+    # get_attribute 只能获取元素的属性
+    
 def test_07_card_scope_same_name(page: Page):
     """"机械键盘"同时出现在表格和卡片里。只点击"卡片"里的那个加入购物车。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    # 先定位article, 再按article中的heading进行定位是哪个article, 再定位出该article中的button
+    page.get_by_role("article").filter(has=page.get_by_role("heading", name="机械键盘")).get_by_role("button", name="加入购物车").click()
+    expect(page.locator("section#products").get_by_role("status")).to_have_text("已加入：机械键盘")
+    expect(page.get_by_test_id("cart-count")).to_have_text("1")
 
 def test_08_disabled_button(page: Page):
     """断言"无线鼠标"那一行的按钮是 disabled。再断言: 所有可用的"加入购物车"按钮数量是 6 个 (表格 3 + 卡片 3)。"""
