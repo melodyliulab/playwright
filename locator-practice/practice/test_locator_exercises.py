@@ -7,6 +7,7 @@
 
 注意: 这个文件在 practice/ 下, 不在 pytest.ini 的 testpaths 里, 所以不会影响 CI。
 """
+from pyclbr import Class
 import re
 from pathlib import Path
 
@@ -80,7 +81,10 @@ def test_07_card_scope_same_name(page: Page):
 
 def test_08_disabled_button(page: Page):
     """断言"无线鼠标"那一行的按钮是 disabled。再断言: 所有可用的"加入购物车"按钮数量是 6 个 (表格 3 + 卡片 3)。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    mouse_row = page.get_by_role("row").filter(has_text="无线鼠标")
+    mouse_btn = mouse_row.get_by_role("button", name="加入购物车")
+    expect(mouse_btn).to_be_disabled() 
+    expect(page.get_by_role("button", name="加入购物车", disabled=False)).to_have_count(6)                                                                    
 
 def test_09_has_not(page: Page):
     """找出没有"缺货"标签的卡片, 应该有 2 张。"""
