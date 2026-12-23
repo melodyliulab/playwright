@@ -7,6 +7,7 @@
 
 注意: 这个文件在 practice/ 下, 不在 pytest.ini 的 testpaths 里, 所以不会影响 CI。
 """
+from os import name
 from pyclbr import Class
 import re
 from pathlib import Path
@@ -88,7 +89,7 @@ def test_08_disabled_button(page: Page):
 
 def test_09_has_not(page: Page):
     """找出没有"缺货"标签的卡片, 应该有 2 张。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    expect(page.get_by_role("article").filter(has_not_text="缺货")).to_have_count(2)
 
 def test_10_checkbox_in_row(page: Page):
     """勾选"显示器"那一行的复选框。"""
