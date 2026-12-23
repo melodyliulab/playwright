@@ -7,6 +7,7 @@
 
 注意: 这个文件在 practice/ 下, 不在 pytest.ini 的 testpaths 里, 所以不会影响 CI。
 """
+from cProfile import label
 from os import name
 from pyclbr import Class
 import re
@@ -93,7 +94,9 @@ def test_09_has_not(page: Page):
 
 def test_10_checkbox_in_row(page: Page):
     """勾选"显示器"那一行的复选框。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    check_box = page.get_by_role("row").filter(has_text="显示器").get_by_role("checkbox")
+    check_box.check()
+    expect(check_box).to_be_checked()
 
 def test_11_select_radio_checkbox(page: Page):
     """选分类"数码", 选"价格降序", 勾选"仅看有货"后, 表格里"无线鼠标"不再可见。"""
