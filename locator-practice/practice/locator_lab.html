@@ -207,6 +207,23 @@
     });
   });
 
+  // ---- 商品排序 ----
+  const productTableBody = document.querySelector('#product-table tbody');
+  const sortProducts = () => {
+    const direction = document.querySelector('input[name="sort"]:checked').value;
+    const rows = Array.from(productTableBody.querySelectorAll('tr'));
+    rows.sort((a, b) => {
+      const priceA = Number(a.children[2].textContent.replace(/[^\d.]/g, ''));
+      const priceB = Number(b.children[2].textContent.replace(/[^\d.]/g, ''));
+      return direction === 'desc' ? priceB - priceA : priceA - priceB;
+    });
+    rows.forEach(row => productTableBody.appendChild(row));
+  };
+  document.querySelectorAll('input[name="sort"]').forEach(radio => {
+    radio.addEventListener('change', sortProducts);
+  });
+  sortProducts();
+
   // ---- Tabs ----
   document.querySelectorAll('[role=tab]').forEach(t => t.addEventListener('click', () => {
     document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', x === t));

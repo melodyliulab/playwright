@@ -20,7 +20,6 @@ from conftest import page
 
 LAB_URL = Path(__file__).with_name("locator_lab.html").as_uri()
 
-
 @pytest.fixture(autouse=True)
 def open_lab(page: Page):
     page.goto(LAB_URL)
@@ -100,7 +99,10 @@ def test_10_checkbox_in_row(page: Page):
 
 def test_11_select_radio_checkbox(page: Page):
     """选分类"数码", 选"价格降序", 勾选"仅看有货"后, 表格里"无线鼠标"不再可见。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    page.get_by_role("combobox", name="分类").select_option("数码")
+    page.get_by_role("checkbox", name="仅看有货").check()
+    page.get_by_role("radio", name="价格降序").check()
+    expect(page.get_by_role("row").filter(has_text="无线鼠标")).not_to_be_visible()
 
 def test_12_tabs(page: Page):
     """切到"评价"标签, 对应的面板可见; "介绍"面板变成不可见。"""
