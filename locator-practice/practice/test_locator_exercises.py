@@ -8,6 +8,7 @@
 注意: 这个文件在 practice/ 下, 不在 pytest.ini 的 testpaths 里, 所以不会影响 CI。
 """
 from cProfile import label
+from math import exp
 from os import name
 from pyclbr import Class
 import re
@@ -99,14 +100,21 @@ def test_10_checkbox_in_row(page: Page):
 
 def test_11_select_radio_checkbox(page: Page):
     """选分类"数码", 选"价格降序", 勾选"仅看有货"后, 表格里"无线鼠标"不再可见。"""
-    page.get_by_role("combobox", name="分类").select_option("数码")
-    page.get_by_role("checkbox", name="仅看有货").check()
-    page.get_by_role("radio", name="价格降序").check()
-    expect(page.get_by_role("row").filter(has_text="无线鼠标")).not_to_be_visible()
+    # 有label的一般按照label来查找
+    expect(page.get_by_role("row").filter(has_text="无线鼠标")).to_be_visible()
+    page.get_by_label("分类").select_option("数码")
+    page.get_by_label("仅看有货").check()
+    page.get_by_label("价格降序").check()
+    expect(page.get_by_role("row").filter(has_text="无线鼠标")).to_be_hidden()
 
 def test_12_tabs(page: Page):
     """切到"评价"标签, 对应的面板可见; "介绍"面板变成不可见。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    tabpanel_introduce = page.get_by_role("tabpanel").filter(has_text="104 键")
+    expect(tabpanel_introduce).to_be_visible()
+    page.get_by_role("tab", name="评价").click()
+    expect(tabpanel_introduce).to_be_hidden()
+    expect(page.get_by_role("tabpanel").filter(has_text="小王")).to_be_visible()
+    #pytest.fail("TODO: 写出你的定位器和断言")
 
 def test_13_review_list_item(page: Page):
     """在"评价"里给"小李"那一条点"有用", 文字从 (1) 变成 (2)。"""
