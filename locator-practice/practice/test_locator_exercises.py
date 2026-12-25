@@ -118,11 +118,20 @@ def test_12_tabs(page: Page):
 
 def test_13_review_list_item(page: Page):
     """在"评价"里给"小李"那一条点"有用", 文字从 (1) 变成 (2)。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    page.get_by_role("tab", name="评价").click()
+    test_line = page.get_by_role("tabpanel", name="评价").get_by_role("listitem").filter(has_text="小李")
+    test_btn = test_line.get_by_role("button", name="有用")
+    test_btn.click()
+    expect(test_btn).to_have_text("有用 (2)")
 
 def test_14_auto_wait(page: Page):
     """点"加载推荐"后 1 秒才出内容。不允许用 time.sleep / wait_for_timeout。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    page.get_by_role("button", name="加载推荐").click()
+    test_list = page.locator("ul#recommend").get_by_role("listitem")
+    expect(test_list).to_have_count(3)
+    expect(test_list.nth(0)).to_contain_text("机械键盘")
+    expect(test_list.nth(1)).to_contain_text("手腕托")
+    expect(test_list.nth(2)).to_contain_text("键帽套装")
 
 def test_15_dialog(page: Page):
     """加两件商品, 点"结算", 对话框里显示"共 2 件商品", 点"确认", 页面出现"下单成功，共 2 件"。"""
