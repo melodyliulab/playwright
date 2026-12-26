@@ -135,7 +135,14 @@ def test_14_auto_wait(page: Page):
 
 def test_15_dialog(page: Page):
     """加两件商品, 点"结算", 对话框里显示"共 2 件商品", 点"确认", 页面出现"下单成功，共 2 件"。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    page.get_by_role("article").filter(has_text="机械键盘").get_by_role("button", name="加入购物车").click()
+    page.get_by_role("article").filter(has_text="移动硬盘").get_by_role("button", name="加入购物车").click()
+    page.get_by_role("button", name="结算").click()
+    dialog = page.get_by_role("dialog", name="确认订单")
+    expect(dialog).to_be_visible()
+    expect(dialog).to_contain_text("共 2 件商品")
+    dialog.get_by_role("button", name="确认").click()
+    expect(page.locator("div#order-msg")).to_have_text("下单成功，共 2 件")
 
 def test_16_iframe(page: Page):
     """在支付 iframe 里填卡号并点"支付", 出现"支付成功"。"""
@@ -148,3 +155,7 @@ def test_17_shadow_dom(page: Page):
 def test_18_strict_mode_demo(page: Page):
     """故意演示 strict mode: 多个元素匹配时, 对单个元素的操作会报错, 而不是随便挑一个。"""
     pytest.fail("TODO: 写出你的定位器和断言")
+
+def sum(a, b):
+    return 
+
