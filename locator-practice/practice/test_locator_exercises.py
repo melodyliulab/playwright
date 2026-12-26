@@ -155,7 +155,3 @@ def test_17_shadow_dom(page: Page):
 def test_18_strict_mode_demo(page: Page):
     """故意演示 strict mode: 多个元素匹配时, 对单个元素的操作会报错, 而不是随便挑一个。"""
     pytest.fail("TODO: 写出你的定位器和断言")
-
-def sum(a, b):
-    return 
-
