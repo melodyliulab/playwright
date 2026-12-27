@@ -146,7 +146,10 @@ def test_15_dialog(page: Page):
 
 def test_16_iframe(page: Page):
     """在支付 iframe 里填卡号并点"支付", 出现"支付成功"。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    frame = page.frame_locator("iframe[title='支付表单']")
+    frame.get_by_label("卡号").fill("6222000011112222")
+    frame.get_by_role("button", name="支付").click()
+    expect(frame.get_by_text("支付成功")).to_be_visible()
 
 def test_17_shadow_dom(page: Page):
     """给 4 星并提交, 页面显示"已评 4 星"。"""
