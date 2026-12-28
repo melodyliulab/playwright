@@ -18,6 +18,8 @@ def my_conftest_source() -> str:
 
 def load_my_module():
     spec = importlib.util.spec_from_file_location("my_conftest_module", MY_CONFTEST)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load module from {MY_CONFTEST}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
