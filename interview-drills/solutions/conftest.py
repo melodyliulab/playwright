@@ -4,6 +4,8 @@ Day 1 的练习会在一个"内层 pytest"里运行一小段测试代码, 再检
   run_inner(files, *args, conftest=...) -> 内层 pytest 的结果 + 内层测试用 log() 写下的行
   check(actual, expected)              -> 对比"你的预测"和"实际输出"
 """
+from typing import Optional
+
 import pytest
 
 pytest_plugins = ["pytester"]
@@ -28,7 +30,7 @@ class Inner:
 
 @pytest.fixture
 def run_inner(pytester):
-    def _run(files: dict, *args, conftest: str = None) -> Inner:
+    def _run(files: dict, *args, conftest: Optional[str] = None) -> Inner:
         if conftest is not None:
             pytester.makeconftest(PRELUDE + conftest)
         pytester.makepyfile(**{name: PRELUDE + src for name, src in files.items()})
