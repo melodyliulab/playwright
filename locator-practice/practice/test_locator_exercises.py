@@ -153,8 +153,12 @@ def test_16_iframe(page: Page):
 
 def test_17_shadow_dom(page: Page):
     """给 4 星并提交, 页面显示"已评 4 星"。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    page.get_by_role("button", name="4 星").click()
+    page.get_by_role("button", name="提交评分").click()
+    expect(page.locator("div#rating-msg")).to_have_text("已评 4 星")
 
 def test_18_strict_mode_demo(page: Page):
     """故意演示 strict mode: 多个元素匹配时, 对单个元素的操作会报错, 而不是随便挑一个。"""
-    pytest.fail("TODO: 写出你的定位器和断言")
+    with pytest.raises(Exception, match="strict mode violation"):
+        page.get_by_role("button", name="加入购物车").click()
+    #pytest.fail("TODO: 写出你的定位器和断言")
