@@ -28,7 +28,7 @@ def c():
 def test_x(c, b):
     log("test x")
 '''
-    expected = None  # TODO: 填 log 的行, 例如 ["setup c", ...]
+    expected = ["setup c", "setup a", "setup b", "test x", "teardown b", "teardown a", "teardown c"]  # TODO: 填 log 的行, 例如 ["setup c", ...]
     check(run_inner({"test_p1": inner}).log, expected)
 
 
