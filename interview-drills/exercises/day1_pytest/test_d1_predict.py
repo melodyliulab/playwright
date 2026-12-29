@@ -25,7 +25,7 @@ def profile(user):
 def test_profile(profile):
     log(profile)
 '''
-    expected = None  # TODO: 预测 setup、测试和 teardown 的日志
+    expected = ["setup user", "setup profile", "profile for Alex", "teardown profile", "teardown user"]  # TODO: 预测 setup、测试和 teardown 的日志
     check(run_inner({"test_p1": inner}).log, expected)
 
 
@@ -52,7 +52,15 @@ def test_first(shared_data, fresh_data):
 def test_second(shared_data, fresh_data):
     log("test second")
 '''
-    expected = None  # TODO: 预测两个测试期间 fixture 的创建和清理
+    expected = [
+            "setup module", 
+            "setup function", 
+            "test first", 
+            "teardown function", 
+            "setup function", 
+            "test second", 
+            "teardown function", 
+            "teardown module"]  # TODO: 预测两个测试期间 fixture 的创建和清理
     check(run_inner({"test_p2": inner}).log, expected)
 
 
