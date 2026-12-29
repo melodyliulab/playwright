@@ -36,42 +36,41 @@ python -m pytest day2_python -v
 
 ## 7 天学习计划
 
-### Day 1：fixture（上）
+### Day 1：pytest 基础与 fixture
 
 **Fixture 速读**
 
-- **作用域**：`function`（默认，每个测试函数一次）、`class`、`module`、`package`、`session`。作用域越大，fixture 通常复用得越久；较宽作用域的 fixture 不能依赖较窄作用域的 fixture。
-- **setup 与 teardown**：对使用 `yield` 的 fixture，`yield` 前是 setup，之后是 teardown。若 fixture 在到达 `yield` 前报错，它自己的 `yield` 后代码不会执行；此前已成功建立的依赖 fixture 仍会清理。
-- **依赖顺序**：通过 fixture 参数声明依赖，例如 `def page(context)`。pytest 先建立依赖，再建立当前 fixture；清理顺序相反。不要依赖 fixture 在文件中的定义顺序。
-- **`autouse=True`**：在可见范围内自动应用，不必在测试函数参数中声明。它的依赖仍会先建立；`autouse` 不代表它必定先于其他 fixture 执行。
-- **错误阶段**：fixture setup 阶段出错通常报告为 `ERROR`；测试函数执行并断言失败则报告为 `FAILED`。
-- **xdist**：`scope="session"` 是每个 worker 进程各自的 session，不是所有 worker 共享的一份；同一个 session fixture 可能在多个 worker 分别执行。
+- **作用域**：`function` 是默认值，每个测试函数各自创建；`module` 在同一个测试文件中的测试间复用；`session` 在一次 pytest 测试会话中复用。作用域越大，复用时间通常越长。
+- **依赖注入**：测试或 fixture 通过参数名请求 fixture，例如 `def test_search(page)`。fixture 也可以通过参数依赖其他 fixture。
+- **清理资源**：使用 `yield` 的 fixture 在 `yield` 前准备资源，在 `yield` 后清理资源。测试断言失败时，已进入的 fixture 仍会执行清理。
+- **顺序原则**：依赖先于使用它的 fixture 建立，清理时依赖使用者先清理。不要依赖互相独立的 fixture 的参数顺序。
 
 | 时间 | 学习内容 |
 |---|---|
 | 10 分钟 | 阅读本节速读，回想 fixture 的 setup 和 teardown。 |
-| 45 分钟 | `day1_pytest/test_d1_predict.py`：P1、P2、P3、P5、P7。先预测，再运行。 |
-| 25 分钟 | `day1_pytest/my_conftest.py`：完成 B1 工厂 fixture 和清理，用 `test_d1_implement.py -k b1` 验证。 |
+| 35 分钟 | `day1_pytest/test_d1_predict.py`：P1–P4，练习 fixture 注入、作用域、参数化和失败后的清理。 |
+| 35 分钟 | `day1_pytest/my_conftest.py`：完成 B1–B3 基础 fixture，并运行 `test_d1_implement.py` 验证。 |
+| 10 分钟 | 口头复述 fixture 如何复用和清理。 |
 | 10 分钟 | 回答检查点，并记录不确定的地方。 |
 
 ```powershell
-python -m pytest day1_pytest/test_d1_predict.py -k "p1 or p2" -v
-python -m pytest day1_pytest/test_d1_implement.py -k b1 -v
+python -m pytest day1_pytest/test_d1_predict.py -v
+python -m pytest day1_pytest/test_d1_implement.py -v
 ```
 
-**检查点**：fixture 有哪些 scope？setup 阶段出错时，已建立的依赖会清理吗？pytest 会报告 `FAILED` 还是 `ERROR`？xdist 下 session fixture 执行几次？
+**检查点**：fixture 如何注入到测试函数？`function` 和 `module` scope 有什么区别？`yield` 后的代码何时执行？如何用 `parametrize` 覆盖多组输入？
 
-### Day 2：parametrize 与 hook
+### Day 2：pytest 实战巩固
 
 | 时间 | 学习内容 |
 |---|---|
 | 10 分钟 | 回顾 Day 1 检查点。 |
-| 15 分钟 | P4（叠加 `parametrize`）和 P6（fixture 覆盖）。 |
-| 25 分钟 | B2（`pytest.param` 的 id 和 xfail）与 B3（indirect）。 |
-| 25 分钟 | B5（`--runslow` 和收集阶段排序）与 B6（报告 hook 和终端汇总）。B4 `--env` 可选；它与 B5 共用命令行选项机制。 |
-| 15 分钟 | 对照 `solutions/day1_pytest/` 中对应题目的实现，回答检查点。 |
+| 25 分钟 | 用 `@pytest.mark.parametrize` 为一个已有的纯函数或页面行为补充多组输入。 |
+| 25 分钟 | 找一个测试中重复的准备步骤，提取成 fixture；确认测试仍能独立运行。 |
+| 20 分钟 | 练习用 `-k` 选择测试，并从失败信息中定位断言或 fixture 问题。 |
+| 10 分钟 | 对照 `solutions/day1_pytest/`，口头解释 fixture 和参数化的取舍。 |
 
-**检查点**：叠加两个 `parametrize` 时如何组合？`indirect=True` 做什么？`makereport` 为什么要使用 `yield`？为什么要把 `rep_call` 保存到 `item` 上？
+**检查点**：什么时候适合用 fixture？什么时候适合用 `parametrize`？测试失败时如何从 pytest 输出中找到失败原因？
 
 ### Day 3：上下文管理器
 
@@ -140,8 +139,8 @@ python -m pytest day1_pytest/test_d1_implement.py -k b1 -v
 
 | 文件 | 覆盖内容 |
 |---|---|
-| `day1_pytest/test_d1_predict.py` | P1 fixture 顺序与清理 · P2 作用域 · P3 autouse · P4 叠加参数化 · P5 setup 失败 · P6 fixture 覆盖 · P7 参数化 fixture 分组 |
-| `day1_pytest/my_conftest.py` 与 `test_d1_implement.py` | B1 工厂 fixture · B2 `pytest.param` · B3 indirect · B4 `--env` · B5 `--runslow` 与排序 · B6 报告 hook 与汇总 |
+| `day1_pytest/test_d1_predict.py` | P1 fixture 注入与依赖 · P2 function/module 作用域 · P3 参数化测试 · P4 断言失败后的资源清理 |
+| `day1_pytest/my_conftest.py` 与 `test_d1_implement.py` | B1 基础数据 fixture · B2 fixture 依赖 · B3 `yield` fixture 清理 |
 | `day2_python/test_d2_context_managers.py` | CM1 Timer · CM2 Suppress · CM3 `temp_env` · CM4 ExitStack · CM5 `trace_on_failure` · CM6 多层 `with` 预测 |
 | `day2_python/test_d2_decorators.py` | D1 timer · D2 retry · D3 叠加顺序 · D4 类装饰器与 `__get__` · D5 常见问题 · D6 `wraps` 与 pytest |
 | `day2_python/test_d2_locks.py` | L1 竞态与加锁 · L2 线程安全资源池 · L3 双重检查锁 · L4 `RLock` · L5 死锁 · L6 文件锁 |

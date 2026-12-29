@@ -1,190 +1,94 @@
-"""Day 1 - A. 预测输出 (面试最爱问的"这段代码会按什么顺序输出?")
+"""Day 1 - A. pytest 基础题：fixture、作用域、参数化和清理。
 
-做法: 每题有一段"内层 pytest 代码" (INNER), 它运行时会用 log() 记下发生的事。
-      你只需要把预测的结果填进 expected (按发生顺序的字符串列表), 然后运行验证。
-规则: 先想、先写, 再运行; 不对的话看提示再想, 不要直接抄答案。
+先根据 pytest 的常见规则预测内层测试记录的日志，再运行验证。
 运行单题: python -m pytest day1_pytest/test_d1_predict.py -k p1 -v
 """
 
 
-def test_p1_fixture_order_and_teardown(run_inner, check):
-    """fixture 的创建顺序、依赖、yield 之后的清理顺序。
-    提示: 参数列表从左到右; 依赖先于使用者; 清理和创建的顺序相反。"""
+def test_p1_fixture_dependency_and_cleanup(run_inner, check):
+    """fixture 通过参数注入；依赖先 setup，清理时依赖使用者先 teardown。"""
     inner = '''
 import pytest
 
 @pytest.fixture
-def a():
-    log("setup a"); yield; log("teardown a")
+def user():
+    log("setup user")
+    yield {"name": "Alex"}
+    log("teardown user")
 
 @pytest.fixture
-def b(a):
-    log("setup b"); yield; log("teardown b")
+def profile(user):
+    log("setup profile")
+    yield f"profile for {user['name']}"
+    log("teardown profile")
 
-@pytest.fixture
-def c():
-    log("setup c"); yield; log("teardown c")
-
-def test_x(c, b):
-    log("test x")
+def test_profile(profile):
+    log(profile)
 '''
-    expected = ["setup c", "setup a", "setup b", "test x", "teardown b", "teardown a", "teardown c"]  # TODO: 填 log 的行, 例如 ["setup c", ...]
+    expected = None  # TODO: 预测 setup、测试和 teardown 的日志
     check(run_inner({"test_p1": inner}).log, expected)
 
 
-def test_p2_fixture_scope(run_inner, check):
-    """function / module / session 三种作用域, 在 2 个文件 3 个用例里分别创建几次?
-    提示: 文件按字母序执行; 高作用域先创建、后清理; module 作用域在每个文件各一份。"""
-    conftest = '''
-import pytest
-
-@pytest.fixture(scope="session")
-def s():
-    log("setup session"); yield; log("teardown session")
-
-@pytest.fixture(scope="module")
-def m():
-    log("setup module"); yield; log("teardown module")
-
-@pytest.fixture
-def f():
-    log("setup function"); yield; log("teardown function")
-'''
-    files = {
-        "test_m1": '''
-def test_t1(f, m, s):
-    log("t1")
-
-def test_t2(f, m, s):
-    log("t2")
-''',
-        "test_m2": '''
-def test_t3(f, m, s):
-    log("t3")
-''',
-    }
-    expected = None  # TODO
-    check(run_inner(files, conftest=conftest).log, expected)
-
-
-def test_p3_autouse(run_inner, check):
-    """autouse 的 fixture 不用显式请求也会运行。它和显式请求的 fixture 谁先?
-    提示: 先看作用域 (大的先), 同作用域里 autouse 先于显式请求的。"""
+def test_p2_function_and_module_scope(run_inner, check):
+    """function fixture 每个测试各创建一次；module fixture 在同一文件中复用。"""
     inner = '''
 import pytest
 
+@pytest.fixture(scope="module")
+def shared_data():
+    log("setup module")
+    yield "shared"
+    log("teardown module")
+
 @pytest.fixture
-def x():
-    log("setup x"); yield; log("teardown x")
+def fresh_data():
+    log("setup function")
+    yield "fresh"
+    log("teardown function")
 
-@pytest.fixture(autouse=True)
-def auto_f():
-    log("setup auto_f"); yield; log("teardown auto_f")
+def test_first(shared_data, fresh_data):
+    log("test first")
 
-@pytest.fixture(scope="module", autouse=True)
-def auto_m():
-    log("setup auto_m"); yield; log("teardown auto_m")
-
-def test_one(x):
-    log("test one")
+def test_second(shared_data, fresh_data):
+    log("test second")
 '''
-    expected = None  # TODO
+    expected = None  # TODO: 预测两个测试期间 fixture 的创建和清理
+    check(run_inner({"test_p2": inner}).log, expected)
+
+
+def test_p3_parametrize_cases(run_inner, check):
+    """parametrize 会用多组输入分别运行同一个测试函数。"""
+    inner = '''
+import pytest
+
+@pytest.mark.parametrize(
+    "keyword, expected_count",
+    [("平安银行", 1), ("银行", 2), ("不存在", 0)],
+)
+def test_search_count(keyword, expected_count):
+    log(f"{keyword}: {expected_count}")
+'''
+    expected = None  # TODO: 写出每组参数运行时记录的内容
     check(run_inner({"test_p3": inner}).log, expected)
 
 
-def test_p4_stacked_parametrize(run_inner, check):
-    """两个 parametrize 叠在一起, 用例按什么顺序执行? (log 里记录的是 f"{x}{y}")
-    提示: 离函数最近的 (最下面的) 装饰器, 变化得最慢还是最快?"""
-    inner = '''
-import pytest
-
-@pytest.mark.parametrize("x", [0, 1])
-@pytest.mark.parametrize("y", ["a", "b"])
-def test_t(x, y):
-    log(f"{x}{y}")
-'''
-    expected = None  # TODO
-    check(run_inner({"test_p4": inner}).log, expected)
-
-
-def test_p5_fixture_setup_failure(run_inner, check):
-    """fixture 在 setup 阶段抛异常会怎样? 已经创建好的依赖会清理吗? 用例是失败还是错误?
-    expected_log 是 log 行; expected_outcomes 是 pytest 的统计, 如 {"passed": 1, "failed": 1}。"""
+def test_p4_yield_cleanup_after_assertion_failure(run_inner, check):
+    """测试断言失败时，已正常进入的 yield fixture 仍会执行清理。"""
     inner = '''
 import pytest
 
 @pytest.fixture
-def a():
-    log("setup a"); yield; log("teardown a")
-
-@pytest.fixture
-def b(a):
-    log("setup b")
-    raise RuntimeError("boom")
+def resource():
+    log("setup resource")
     yield
-    log("teardown b")
+    log("teardown resource")
 
-def test_1(b):
-    log("test 1")
-
-def test_2(a):
-    log("test 2")
+def test_failure(resource):
+    log("test body")
+    assert 1 == 2
 '''
-    expected_log = None; expected_outcomes = None  # TODO
-    inner_run = run_inner({"test_p5": inner})
-    check(inner_run.log, expected_log, "log")
-    check(inner_run.outcomes, expected_outcomes, "统计")
-
-
-def test_p6_fixture_override(run_inner, check):
-    """fixture 的覆盖: 测试文件里重新定义同名 fixture, 或者用 parametrize 同名参数, 会影响 conftest 里依赖它的其他 fixture 吗?
-    提示: 依赖是"从请求它的那个用例"的视角去查找的。"""
-    conftest = '''
-import pytest
-
-@pytest.fixture
-def name():
-    return "conftest"
-
-@pytest.fixture
-def greeting(name):
-    return f"hi {name}"
-'''
-    files = {"test_p6": '''
-import pytest
-
-@pytest.fixture
-def name():
-    return "module"
-
-def test_a(name, greeting):
-    log(name); log(greeting)
-
-@pytest.mark.parametrize("name", ["param"])
-def test_b(name, greeting):
-    log(name); log(greeting)
-'''}
-    expected = None  # TODO
-    check(run_inner(files, conftest=conftest).log, expected)
-
-
-def test_p7_param_fixture_grouping(run_inner, check):
-    """module 作用域的参数化 fixture: pytest 会重排用例, 让同一个参数的用例连在一起 (少创建几次)。
-    如果把 scope 改成 function (默认), 顺序会变成什么? 这里先预测 module 作用域的顺序。"""
-    inner = '''
-import pytest
-
-@pytest.fixture(scope="module", params=["A", "B"])
-def env(request):
-    log(f"setup {request.param}")
-    yield request.param
-    log(f"teardown {request.param}")
-
-def test_1(env):
-    log(f"t1 {env}")
-
-def test_2(env):
-    log(f"t2 {env}")
-'''
-    expected = None  # TODO
-    check(run_inner({"test_p7": inner}).log, expected)
+    expected_log = None  # TODO: 预测清理是否会运行
+    expected_outcomes = None  # TODO: 预测 pytest 的测试结果统计
+    result = run_inner({"test_p4": inner})
+    check(result.log, expected_log, "log")
+    check(result.outcomes, expected_outcomes, "统计")
