@@ -5,6 +5,10 @@
 """
 
 
+from pickle import FALSE
+from sre_constants import FAILURE
+
+
 def test_p1_fixture_dependency_and_cleanup(run_inner, check):
     """fixture 通过参数注入；依赖先 setup，清理时依赖使用者先 teardown。"""
     inner = '''
@@ -76,7 +80,7 @@ import pytest
 def test_search_count(keyword, expected_count):
     log(f"{keyword}: {expected_count}")
 '''
-    expected = None  # TODO: 写出每组参数运行时记录的内容
+    expected = ["平安银行: 1", "银行: 2", "不存在: 0"]  # TODO: 写出每组参数运行时记录的内容
     check(run_inner({"test_p3": inner}).log, expected)
 
 
@@ -95,8 +99,8 @@ def test_failure(resource):
     log("test body")
     assert 1 == 2
 '''
-    expected_log = None  # TODO: 预测清理是否会运行
-    expected_outcomes = None  # TODO: 预测 pytest 的测试结果统计
+    expected_log = ["setup resource", "test body", "teardown resource"]  # TODO: 预测清理是否会运行
+    expected_outcomes = {"failed": 1}  # TODO: 预测 pytest 的测试结果统计
     result = run_inner({"test_p4": inner})
     check(result.log, expected_log, "log")
     check(result.outcomes, expected_outcomes, "统计")

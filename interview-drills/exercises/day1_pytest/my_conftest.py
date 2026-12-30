@@ -15,21 +15,26 @@ def log(msg):
 # B1: 提供一份股票数据，供测试函数通过参数请求。
 @pytest.fixture
 def stock():
-    raise NotImplementedError  # TODO: 返回包含 name 和 code 的字典
-
+    return {"name": "平安银行", "code": "000001"}
+    #raise NotImplementedError  # TODO: 返回包含 name 和 code 的字典
 
 # B2: 通过 fixture 参数声明依赖，拼出股票搜索页的 URL。
 @pytest.fixture
 def base_url():
-    raise NotImplementedError  # TODO: 返回测试环境的基础 URL
+    return "https://test.example.com/"
+   #raise NotImplementedError  # TODO: 返回测试环境的基础 URL
 
 
 @pytest.fixture
 def search_url(base_url):
-    raise NotImplementedError  # TODO: 返回基础 URL 下的 /stocks/search
+    return base_url + "stocks/search"
+    #raise NotImplementedError  # TODO: 返回基础 URL 下的 /stocks/search
 
 
 # B3: 使用 yield 管理资源，并在测试完成后记录清理。
 @pytest.fixture
 def managed_stock():
+    log("setup managed stock")
+    yield{"code": "000001"}
+    log("cleanup managed stock")
     raise NotImplementedError  # TODO: yield 股票数据并记录 setup / cleanup
