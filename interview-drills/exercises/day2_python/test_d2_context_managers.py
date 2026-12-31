@@ -26,17 +26,21 @@ class Timer:
         self.elapsed = None
 
     def __enter__(self):
-        raise NotImplementedError  # TODO
+        self._start = time.perf_counter()
+        return self
+        #raise NotImplementedError  # TODO
 
     def __exit__(self, exc_type, exc, tb):
-        raise NotImplementedError  # TODO
+        self.elapsed = time.perf_counter() - self._start
+        return False
 
 
 def test_cm1_timer_measures():
     with Timer() as t:
         assert t.elapsed is None
         time.sleep(0.05)
-    assert 0.04 <= t.elapsed < 0.5
+    assert t.elapsed is not None
+    assert 0.04 <= t.elapsed < 0.3
 
 
 def test_cm1_timer_sets_elapsed_and_propagates_exception():
@@ -61,7 +65,12 @@ class Suppress:
         return self
 
     def __exit__(self, exc_type, exc, tb):
-        raise NotImplementedError  # TODO
+        if exc_type is not None:
+            if isinstance(exc, self.exc_types):
+                self.exception = exc
+                return True
+            else:
+                return None
 
 
 def test_cm2_suppresses_matching_exception():
@@ -95,9 +104,22 @@ def test_cm2_no_exception():
 # ---------------------------------------------------------------------------
 @contextmanager
 def temp_env(**kv):
-    raise NotImplementedError  # TODO
+    env_old = dict()
+    try:
+        for k in kv.keys():
+            env_old[k] = os.environ.get(k)
 
+        for k, v in kv.items():
+            os.environ[k] = str(v)
 
+        yield
+    finally:
+        for k, v in kv.items():
+            old_value = env_old[k]
+            if old_value is None:
+                os.environ.pop(k)
+            else:
+                os.environ[k] = str(old_value)
 def test_cm3_sets_and_restores(monkeypatch):
     monkeypatch.setenv("DRILL_OLD", "old")
     monkeypatch.delenv("DRILL_NEW", raising=False)
