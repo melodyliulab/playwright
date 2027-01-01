@@ -120,6 +120,7 @@ def temp_env(**kv):
                 os.environ.pop(k)
             else:
                 os.environ[k] = str(old_value)
+
 def test_cm3_sets_and_restores(monkeypatch):
     monkeypatch.setenv("DRILL_OLD", "old")
     monkeypatch.delenv("DRILL_NEW", raising=False)
@@ -188,8 +189,14 @@ def test_cm4_closes_already_opened_when_one_fails(tmp_path, monkeypatch):
 # ---------------------------------------------------------------------------
 @contextmanager
 def trace_on_failure(recorder, name):
-    raise NotImplementedError  # TODO
-
+    recorder.start()
+    try:
+        yield
+    except Exception as e:
+        recorder.stop(save_as=name)
+        raise e
+    else:
+        recorder.stop(save_as=None)
 
 class FakeRecorder:
     def __init__(self):
@@ -277,3 +284,5 @@ def test_cm6_predict_scenario_2():
 def test_cm6_predict_scenario_3():
     assert expected_3 is not None, "先填写预测 expected_3"
     assert scenario_3() == expected_3
+
+
