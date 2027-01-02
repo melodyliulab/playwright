@@ -146,8 +146,12 @@ def test_cm3_restores_on_exception(monkeypatch):
 # ---------------------------------------------------------------------------
 @contextmanager
 def open_all(paths):
-    raise NotImplementedError  # TODO
-
+    file_list = []
+    with ExitStack() as stack:
+        for i in paths:
+            f = stack.enter_context(open(i))
+            file_list.append(f)
+        yield file_list
 
 def test_cm4_opens_and_closes_all(tmp_path):
     paths = []
@@ -272,16 +276,19 @@ expected_1 = expected_2 = expected_3 = None  # TODO: 先预测再运行
 
 
 def test_cm6_predict_scenario_1():
+    expected_1 = ["enter A", "enter B", "exit B ValueError", "after B", "exit A None", "done"]
     assert expected_1 is not None, "先填写预测 expected_1"
     assert scenario_1() == expected_1
 
 
 def test_cm6_predict_scenario_2():
+    expected_2 = ["enter A", "enter B", "exit B ValueError", "exit A ValueError", "done"]
     assert expected_2 is not None, "先填写预测 expected_2"
     assert scenario_2() == expected_2
 
 
 def test_cm6_predict_scenario_3():
+    expected_3 = ["enter A", "enter B", "body", "exit B None", "exit A None"]
     assert expected_3 is not None, "先填写预测 expected_3"
     assert scenario_3() == expected_3
 
